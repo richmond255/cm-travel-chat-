@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C&M Travel Recruitment - Live Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e8ba3 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-banner {
+            background: linear-gradient(90deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .top-banner h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .top-banner p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 900px;
+            height: 650px;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        .info-section h3 {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .info-section p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.2s;
+        }
+
+        .whatsapp-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .connection-status {
+            background: rgba(255,255,255,0.15);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: #25D366;
+        }
+
+        .status-dot.offline {
+            background: #ff4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .mode-toggle {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .mode-toggle h3 {
+            font-size: 12px;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .mode-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mode-btn {
+            padding: 10px;
+            border: 2px solid rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: #1a2980;
+            border-color: white;
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .chat-header h2 {
+            font-size: 18px;
+            color: #1a2980;
+            margin-bottom: 5px;
+        }
+
+        .chat-header .status {
+            font-size: 13px;
+            color: #26d0ce;
+            font-weight: bold;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: #fafbfc;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.client {
+            justify-content: flex-start;
+        }
+
+        .message.agent {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 65%;
+            padding: 14px 18px;
+            border-radius: 15px;
+            word-wrap: break-word;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .message.client .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .message.agent .message-content {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+        }
+
+        .message-header {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            opacity: 0.8;
+        }
+
+        .message-time {
+            font-size: 10px;
+            margin-top: 6px;
+            opacity: 0.6;
+        }
+
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+            padding: 0 10px;
+        }
+
+        .quick-reply-btn {
+            background: white;
+            border: 2px solid #26d0ce;
+            color: #1a2980;
+            padding: 10px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .quick-reply-btn:hover {
+            background: #26d0ce;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #e0e0e0;
+            display: flex;
+            gap: 12px;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        #messageInput:focus {
+            border-color: #26d0ce;
+            box-shadow: 0 0 0 3px rgba(38, 208, 206, 0.1);
+        }
+
+        #sendBtn {
+            padding: 14px 35px;
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #sendBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 41, 128, 0.3);
+        }
+
+        #sendBtn:active {
+            transform: translateY(0);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #25D366;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            animation: slideInRight 0.5s ease;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            gap: 4px;
+            padding: 12px 18px;
+            background: white;
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #666;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .unread-badge {
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .chat-container {
+                height: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-banner">
+        <h1>✈️ C&M Travel Recruitment 🌍</h1>
+        <p>Visa Assistance • Work Abroad • Flight Bookings • Recruitment Services • Available 24/7</p>
+    </div>
+
+    <div class="main-content">
+        <div class="chat-container">
+            <div class="sidebar">
+                <h2>💼 C&M Travel</h2>
+                
+                <div class="connection-status">
+                    <span class="status-dot online" id="statusDot"></span>
+                    <span id="statusText">Connected to Live Chat</span>
+                </div>
+                
+                <div class="info-section">
+                    <h3>🌍 Our Services</h3>
+                    <p style="font-size: 13px; line-height: 1.8;">
+                    ✅ Visa Assistance<br>
+                    ✅ Passport Support<br>
+                    ✅ Work Abroad<br>
+                    ✅ Flight Bookings<br>
+                    ✅ Recruitment
+                    </p>
+                </div>
+
+                <div class="info-section">
+                    <h3>📞 Contact Us</h3>
+                    <p>📱 +44 7553 542150<br>
+                    🇬🇧 United Kingdom<br>
+                    🕒 Available 24/7</p>
+                    <button class="whatsapp-btn" onclick="openWhatsApp()">
+                        💬 Chat on WhatsApp
+                    </button>
+                </div>
+
+                <div class="info-section">
+                    <h3>💾 Chat Features</h3>
+                    <p style="font-size: 12px;">
+                    ✓ Messages saved automatically<br>
+                    ✓ Real-time synchronization<br>
+                    ✓ Persistent chat history<br>
+                    ✓ Works across devices
+                    </p>
+                </div>
+
+                <div class="mode-toggle">
+                    <h3>VIEW MODE (For Demo)</h3>
+                    <div class="mode-buttons">
+                        <button class="mode-btn active" id="clientBtn">👤 Client View</button>
+                        <button class="mode-btn" id="agentBtn">👨‍💼 Agent View <span class="unread-badge" id="unreadBadge" style="display:none;">0</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-main">
+                <div class="chat-header">
+                    <h2>Live Chat Support</h2>
+                    <div class="status">● Online Now - Messages synced in real-time!</div>
+                </div>
+
+                <div class="chat-area" id="chatArea">
+                </div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="quick-replies" id="quickReplies">
+                    <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about visa assistance')">🛂 Visa Info</button>
+                    <button class="quick-reply-btn" onclick="sendQuickReply('I need help with passport application')">📕 Passport Help</button>
+                    <button class="quick-reply-btn" onclick="sendQuickReply('What work opportunities are available?')">💼 Work Abroad</button>
+                    <button class="quick-reply-btn" onclick="sendQuickReply('I want to book a flight')">✈️ Flight Booking</button>
+                    <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about recruitment services')">👥 Recruitment</button>
+                </div>
+
+                <div class="input-area">
+                    <input type="text" id="messageInput" placeholder="Type your message here...">
+                    <button id="sendBtn">Send ✉️</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database using browser's persistent storage
+        let currentMode = 'client';
+        let hasShownWelcome = false;
+        let unreadCount = 0;
+        let chatId = 'cm-travel-chat-' + Date.now();
+
+        const chatArea = document.getElementById('chatArea');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const clientBtn = document.getElementById('clientBtn');
+        const agentBtn = document.getElementById('agentBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const unreadBadge = document.getElementById('unreadBadge');
+
+        // Initialize storage and load messages
+        async function initChat() {
+            await loadMessages();
+            
+            if (!hasShownWelcome) {
+                setTimeout(() => {
+                    addAgentMessage(`Hello! 👋 Welcome to C&M Travel Recruitment!
+
+Thank you for contacting us! 🙌
+
+We specialize in:
+✅ Visa Assistance (US, Canada, Australia, Schengen & more)
+✅ Passport Application Support  
+✅ Work Opportunities Abroad
+✅ Flight Bookings
+✅ Recruitment Services
+
+How can we help you today? Feel free to use the quick buttons below or type your question! 💬`);
+                    hasShownWelcome = true;
+                }, 1000);
+            }
+
+            // Check for new messages every 2 seconds
+            setInterval(loadMessages, 2000);
+        }
+
+        async function loadMessages() {
+            try {
+                const stored = await window.storage.get('cm-messages');
+                if (stored && stored.value) {
+                    const data = JSON.parse(stored.value);
+                    displayMessages(data.messages || []);
+                    
+                    // Update unread count for agent view
+                    if (currentMode === 'client') {
+                        const clientMessages = data.messages.filter(m => m.sender === 'client');
+                        unreadCount = clientMessages.length;
+                        updateUnreadBadge();
+                    }
+                }
+            } catch (error) {
+                console.log('No previous messages found, starting fresh');
+            }
+        }
+
+        async function saveMessages(messages) {
+            try {
+                await window.storage.set('cm-messages', JSON.stringify({
+                    messages: messages,
+                    lastUpdate: new Date().toISOString()
+                }), false);
+                return true;
+            } catch (error) {
+                console.error('Error saving messages:', error);
+                return false;
+            }
+        }
+
+        async function addAgentMessage(text) {
+            const messages = await getMessages();
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+
+            messages.push({
+                text: text,
+                sender: 'agent',
+                time: timeString,
+                id: Date.now()
+            });
+
+            await saveMessages(messages);
+            displayMessages(messages);
+        }
+
+        async function getMessages() {
+            try {
+                const stored = await window.storage.get('cm-messages');
+                if (stored && stored.value) {
+                    const data = JSON.parse(stored.value);
+                    return data.messages || [];
+                }
+            } catch (error) {
+                console.log('Starting with empty messages');
+            }
+            return [];
+        }
+
+        clientBtn.addEventListener('click', () => {
+            currentMode = 'client';
+            clientBtn.classList.add('active');
+            agentBtn.classList.remove('active');
+            unreadCount = 0;
+            updateUnreadBadge();
+            updatePlaceholder();
+        });
+
+        agentBtn.addEventListener('click', () => {
+            currentMode = 'agent';
+            agentBtn.classList.add('active');
+            clientBtn.classList.remove('active');
+            unreadCount = 0;
+            updateUnreadBadge();
+            updatePlaceholder();
+        });
+
+        function updatePlaceholder() {
+            if (currentMode === 'client') {
+                messageInput.placeholder = 'Type your message here...';
+            } else {
+                messageInput.placeholder = 'Type your response as C&M agent...';
+            }
+        }
+
+        function updateUnreadBadge() {
+            if (currentMode === 'agent' || unreadCount === 0) {
+                unreadBadge.style.display = 'none';
+            } else {
+                unreadBadge.style.display = 'inline-flex';
+                unreadBadge.textContent = unreadCount;
+            }
+        }
+
+        async function sendMessage() {
+            const text = messageInput.value.trim();
+            if (text === '') return;
+
+            // Show typing indicator
+            showTyping();
+
+            const messages = await getMessages();
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+
+            messages.push({
+                text: text,
+                s
